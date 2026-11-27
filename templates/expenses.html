@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Shop Expenses & Net Profit - KarobaarX{% endblock %}
+
+{% block content %}
+<style>
+    .expenses-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--sand-grey);
+    }
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    .kpi-card {
+        background: var(--card-white);
+        border: 1.5px solid var(--sand-grey);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(11, 25, 44, 0.04);
+        border-top: 4px solid var(--cobalt-blue);
+    }
+    .kpi-card.kpi-profit {
+        border-top-color: var(--deep-navy);
+        background: var(--pale-sky);
+    }
+    .kpi-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--sand-grey-dark);
+        margin-bottom: 0.5rem;
+    }
+    .kpi-amount {
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: var(--deep-navy);
+        line-height: 1.1;
+        margin-bottom: 0.25rem;
+    }
+    .kpi-sub {
+        font-size: 0.85rem;
+        color: var(--sand-grey-dark);
+    }
+    .layout-2col {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 1.5rem;
+    }
+    @media (max-width: 850px) {
+        .layout-2col {
+            grid-template-columns: 1fr;
+        }
+    }
+    .badge-category {
+        display: inline-block;
+        padding: 0.25rem 0.65rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--pale-sky);
+        color: var(--deep-navy);
+        border: 1px solid var(--sand-grey);
+    }
+</style>
+
+<div class="expenses-header">
+    <div>
+        <h2 style="margin: 0; color: var(--deep-navy); font-size: 1.7rem; font-weight: 800;">
+            💸 Shop Expenses & Daily Net Profit
+        </h2>
+        <p style="margin: 0.25rem 0 0; color: var(--sand-grey-dark); font-size: 0.9rem;">
+            दुकान के खर्चे और दैनिक शुद्ध मुनाफा (Cost Tracking)
+        </p>
+    </div>
+</div>
+
+<!-- 3 KPI Cards -->
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Today's Expenses / आज के खर्चे</div>
+        <div class="kpi-amount" style="color: var(--cobalt-blue);">₹{{ "%.2f"|format(today_expenses) }}</div>
+        <div class="kpi-sub">⚡ Daily shop operational costs</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-label">This Month's Expenses / महीने का खर्च</div>
+        <div class="kpi-amount">₹{{ "%.2f"|format(monthly_expenses) }}</div>
+        <div class="kpi-sub">📅 Current billing cycle</div>
+    </div>
+
+    <div class="kpi-card kpi-profit">
+        <div class="kpi-label">Today's Net Profit / आज का शुद्ध मुनाफा</div>
+        <div class="kpi-amount" style="color: var(--deep-navy);">₹{{ "%.2f"|format(today_net_profit) }}</div>
+        <div class="kpi-sub">💰 Sales (₹{{ "%.2f"|format(today_sales) }}) − Expenses (₹{{ "%.2f"|format(today_expenses) }})</div>
+    </div>
+</div>
+
+<div class="layout-2col">
+    <!-- Form: Add Expense -->
+    <div class="card" style="height: fit-content;">
+        <h3 style="margin: 0 0 1.25rem; color: var(--deep-navy); font-size: 1.15rem; font-weight: 800;">
+            + Record New Expense / नया खर्च दर्ज करें
+        </h3>
+        <form action="/expenses/add" method="POST">
+            <div class="form-group">
+                <label>Category / खर्च का प्रकार</label>
+                <select name="category" class="form-control" required>
+                    <option value="TEA_SNACKS">☕ Chai & Snacks / चाय-नाश्ता</option>
+                    <option value="ELECTRICITY">⚡ Electricity / बिजली बिल</option>
+                    <option value="RENT">🏪 Shop Rent / दुकान का किराया</option>
+                    <option value="TRANSPORT">🚚 Transport & Freight / माल भाड़ा</option>
+                    <option value="SALARY">👥 Staff Salary / मजदूरी</option>
+                    <option value="OTHER">📝 Other / अन्य खर्चा</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount / रकम (₹)</label>
+                <input type="number" step="0.5" min="1" name="amount" class="form-control" placeholder="e.g. 150" required>
+            </div>
+
+            <div class="form-group">
+                <label>Date / तारीख</label>
+                <input type="date" name="expense_date" class="form-control" value="{{ today_str }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Description / विवरण (Optional)</label>
+                <input type="text" name="description" class="form-control" placeholder="e.g. 5 cups special tea for customer">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Save Expense / खर्च जोड़ें
+            </button>
+        </form>
+    </div>
+
+    <!-- Table: Expense History -->
+    <div class="card">
+        <h3 style="margin: 0 0 1.25rem; color: var(--deep-navy); font-size: 1.15rem; font-weight: 800;">
+            📋 Recent Expenses / हालिया खर्चे
+        </h3>
+
+        {% if expense_rows %}
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date / तारीख</th>
+                        <th>Category / प्रकार</th>
+                        <th>Note / विवरण</th>
+                        <th style="text-align: right;">Amount / रकम</th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exp in expense_rows %}
+                    <tr>
+                        <td style="font-weight: 600; color: var(--sand-grey-dark); font-size: 0.9rem;">
+                            {{ exp['expense_date'] }}
+                        </td>
+                        <td>
+                            <span class="badge-category">
+                                {% if exp['category'] == 'TEA_SNACKS' %}☕ Chai & Snacks
+                                {% elif exp['category'] == 'ELECTRICITY' %}⚡ Electricity
+                                {% elif exp['category'] == 'RENT' %}🏪 Shop Rent
+                                {% elif exp['category'] == 'TRANSPORT' %}🚚 Transport
+                                {% elif exp['category'] == 'SALARY' %}👥 Staff Salary
+                                {% else %}📝 Other
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td style="color: var(--deep-navy);">{{ exp['description'] or '-' }}</td>
+                        <td style="text-align: right; font-weight: 800; color: var(--cobalt-blue); font-size: 1.05rem;">
+                            ₹{{ "%.2f"|format(exp['amount']) }}
+                        </td>
+                        <td style="text-align: center;">
+                            <form action="/expenses/delete/{{ exp['id'] }}" method="POST" onsubmit="return confirm('Delete this expense?');" style="display: inline;">
+                                <button type="submit" style="background: none; border: none; cursor: pointer; color: var(--sand-grey-dark); font-size: 1rem;" title="Delete">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 2.5rem; color: var(--sand-grey-dark);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">💸</div>
+            <div style="font-weight: 700;">No expenses recorded yet.</div>
+            <div style="font-size: 0.85rem;">खर्च दर्ज करने के लिए बाईं तरफ का फॉर्म भरें।</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

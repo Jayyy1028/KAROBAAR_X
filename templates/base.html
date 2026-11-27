@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}KarobaarX - Digital Khata & Smart Billing{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
+    <style>
+        /* Language switcher styles */
+        .lang-switch-box {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 2px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            margin-right: 0.75rem;
+        }
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .lang-btn.active {
+            background: #FFFFFF;
+            color: var(--primary-blue, #1A365D);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+        }
+
+        /* Language visibility rules */
+        body.lang-en .lang-hi,
+        body.lang-en .lang-sep {
+            display: none !important;
+        }
+        body.lang-hi .lang-en,
+        body.lang-hi .lang-sep {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="lang-en">
+
+    <!-- Header Navigation -->
+    <nav class="navbar">
+        <a href="/" class="brand-title">Karobaar<span>X</span></a>
+        
+        <div style="display: flex; align-items: center;">
+            <!-- Language Toggle Pill -->
+            <div class="lang-switch-box">
+                <button type="button" class="lang-btn active" id="btn-lang-en" onclick="setAppLanguage('en')">EN</button>
+                <button type="button" class="lang-btn" id="btn-lang-hi" onclick="setAppLanguage('hi')">हिन्दी</button>
+            </div>
+
+                        <div class="nav-links">
+                {% if session.get('user_id') %}
+                    <a href="/dashboard">
+                        <span class="lang-en">Dashboard</span><span class="lang-hi">डैशबोर्ड</span>
+                    </a>
+                    <a href="/inventory">
+                        <span class="lang-en">📦 Inventory</span><span class="lang-hi">📦 स्टॉक</span>
+                    </a>
+                    <a href="/expenses">
+                        <span class="lang-en">💸 Expenses</span><span class="lang-hi">💸 खर्चे</span>
+                    </a>
+                    <a href="/reports">
+                        <span class="lang-en">📊 Reports</span><span class="lang-hi">📊 रिपोर्ट</span>
+                    </a>
+                    <a href="/bills/new" class="btn-nav-action">
+                        <span class="lang-en">+ New Bill</span><span class="lang-hi">+ नया बिल</span>
+                    </a>
+                    <a href="/logout" class="nav-logout">
+                        <span class="lang-en">Logout</span><span class="lang-hi">लॉगआउट</span>
+                    </a>
+                {% else %}
+                    <a href="/login">
+                        <span class="lang-en">Login</span><span class="lang-hi">लॉगिन</span>
+                    </a>
+                    <a href="/register">
+                        <span class="lang-en">Register</span><span class="lang-hi">रजिस्टर</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container for Flash Messages & Page Content -->
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            <span class="lang-en">KarobaarX &copy; 2026 - Digital Khata & Billing for Indian Retailers</span>
+            <span class="lang-hi">कारोबारX &copy; 2026 - भारतीय खुदरा व्यापारियों के लिए डिजिटल खाता और बिलिंग</span>
+        </p>
+    </footer>
+
+    <!-- Smart Auto-Translator Script for existing 'English / हिन्दी' text -->
+    <script>
+        // Check saved language on load
+        function getSavedLang() {
+            return localStorage.getItem('karobaarx_lang') || 'en';
+        }
+
+        function setAppLanguage(lang) {
+            localStorage.setItem('karobaarx_lang', lang);
+            document.body.classList.remove('lang-en', 'lang-hi');
+            document.body.classList.add('lang-' + lang);
+
+            // Update button active state
+            document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-lang-hi').classList.toggle('active', lang === 'hi');
+        }
+
+        // Smart parser: Converts any 'English / हिन्दी' text into toggleable spans
+        function processBilingualText(node) {
+            // Devanagari Unicode regex range: \u0900-\u097F
+            const hindiRegex = /[\u0900-\u097F]/;
+            
+            if (node.nodeType === Node.TEXT_NODE) {
+                const text = node.textContent;
+                if (text.includes(' / ') && hindiRegex.test(text)) {
+                    const parts = text.split(' / ');
+                    if (parts.length === 2) {
+                        const span = document.createElement('span');
+                        span.className = 'bilingual-wrapper';
+                        span.innerHTML = `<span class="lang-en">${parts[0].trim()}</span><span class="lang-sep"> / </span><span class="lang-hi">${parts[1].trim()}</span>`;
+                        node.parentNode.replaceChild(span, node);
+                    }
+                }
+            } else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT', 'STYLE'].includes(node.tagName)) {
+                // Skip inputs and textareas
+                if (node.tagName !== 'INPUT' && node.tagName !== 'TEXTAREA') {
+                    Array.from(node.childNodes).forEach(processBilingualText);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Process all text nodes that have 'English / हिन्दी'
+            processBilingualText(document.body);
+            // 2. Apply initial saved language
+            setAppLanguage(getSavedLang());
+        });
+    </script>
+</body>
+</html>

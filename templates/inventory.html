@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory & Stock - KarobaarX{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
+    <div>
+        <h2 style="color: var(--primary-blue); font-size: 1.25rem;">📦 Inventory / स्टॉक</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Manage your shop items & stock alerts</p>
+    </div>
+    <a href="/inventory/new" class="btn-sm btn-green">+ Add Product</a>
+</div>
+
+<!-- Stock summary counters -->
+<div class="summary-cards" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 1.2rem;">
+    <div class="summary-card" style="border-left: 4px solid var(--primary-blue);">
+        <div class="label">TOTAL ITEMS</div>
+        <div class="amount" style="color: var(--primary-blue);">{{ products|length }}</div>
+    </div>
+    <div class="summary-card" style="border-left: 4px solid #E65100;">
+        <div class="label">LOW STOCK (कम स्टॉक)</div>
+        <div class="amount" style="color: #E65100;">{{ low_stock_count }}</div>
+    </div>
+    <div class="summary-card" style="border-left: 4px solid var(--accent-green);">
+        <div class="label">TOTAL STOCK VALUE</div>
+        <div class="amount" style="color: var(--accent-green); font-size: 1.1rem;">₹{{ "%.0f"|format(total_stock_value) }}</div>
+    </div>
+</div>
+
+<!-- Products List -->
+{% if products %}
+    {% for p in products %}
+        <div class="inventory-item">
+            <div>
+                <h4 style="font-size: 1rem; color: var(--text-dark);">{{ p['name'] }}</h4>
+                <div class="inventory-meta">
+                    Selling Price: <b>₹{{ "%.2f"|format(p['price']) }}</b> / {{ p['unit'] }}
+                    {% if p['cost_price'] > 0 %}
+                        | Cost: ₹{{ "%.2f"|format(p['cost_price']) }}
+                    {% endif %}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div style="margin-bottom: 0.3rem;">
+                    {% if p['stock'] <= 0 %}
+                        <span class="stock-badge stock-out">Out of Stock (0 {{ p['unit'] }})</span>
+                    {% elif p['stock'] <= p['low_stock_limit'] %}
+                        <span class="stock-badge stock-low">⚠️ Low Stock: {{ p['stock'] }} {{ p['unit'] }}</span>
+                    {% else %}
+                        <span class="stock-badge stock-in">In Stock: {{ p['stock'] }} {{ p['unit'] }}</span>
+                    {% endif %}
+                </div>
+                <!-- Quick Stock Update buttons (+1 / -1) -->
+                <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                    <form action="/inventory/{{ p['id'] }}/quick_adjust" method="POST" style="display: inline;">
+                        <input type="hidden" name="change" value="-1">
+                        <button type="submit" style="background: #E2E8F0; border: none; padding: 2px 8px; border-radius: 4px; font-weight: 700; cursor: pointer;">-1</button>
+                    </form>
+                    <form action="/inventory/{{ p['id'] }}/quick_adjust" method="POST" style="display: inline;">
+                        <input type="hidden" name="change" value="1">
+                        <button type="submit" style="background: var(--light-green); color: var(--accent-green); border: none; padding: 2px 8px; border-radius: 4px; font-weight: 700; cursor: pointer;">+1</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div style="background: white; border: 1px dashed var(--border-color); border-radius: 10px; padding: 2.5rem; text-align: center; color: var(--text-muted);">
+        <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">No products added yet!</p>
+        <p style="font-size: 0.85rem; margin-bottom: 1rem;">Add products to track stock and enable fast billing.</p>
+        <a href="/inventory/new" class="btn-sm btn-green">+ Add First Product</a>
+    </div>
+{% endif %}
+{% endblock %}

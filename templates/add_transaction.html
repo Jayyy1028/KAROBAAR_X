@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Add Entry - {{ customer['name'] }}{% endblock %}
+
+{% block content %}
+<a href="/customer/{{ customer['id'] }}" class="ledger-back">← Back to Ledger</a>
+
+<div class="auth-card" style="border-top: 4px solid {{ 'var(--danger-red)' if tx_type == 'GAVE' else 'var(--accent-green)' }};">
+    <h2 class="card-title" style="color: {{ 'var(--danger-red)' if tx_type == 'GAVE' else 'var(--accent-green)' }};">
+        {% if tx_type == 'GAVE' %}
+            🔴 You Gave (आपने दिया)
+        {% else %}
+            🟢 You Got (आपको मिला)
+        {% endif %}
+    </h2>
+    <p class="card-subtitle">Customer: <b>{{ customer['name'] }}</b></p>
+
+    <form action="/customer/{{ customer['id'] }}/transaction/{{ tx_type }}" method="POST">
+        <div class="form-group">
+            <label for="amount">Amount / राशि (₹)</label>
+            <input type="number" step="0.01" min="1" id="amount" name="amount" class="form-control" style="font-size: 1.4rem; font-weight: 700;" placeholder="0.00" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label for="note">Details / विवरण (Items, Bill No, or Note)</label>
+            <input type="text" id="note" name="note" class="form-control" placeholder="e.g. 5kg Sugar, Milk, or Cash payment">
+        </div>
+
+        <button type="submit" class="btn-primary" style="background-color: {{ 'var(--danger-red)' if tx_type == 'GAVE' else 'var(--accent-green)' }};">
+            Save Entry / सुरक्षित करें
+        </button>
+    </form>
+</div>
+{% endblock %}

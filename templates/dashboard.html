@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ session.get('shop_name') }}{% endblock %}
+
+{% block content %}
+<!-- Shopkeeper Header -->
+<div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h2 style="color: var(--primary-blue); font-size: 1.25rem;">🏪 {{ session.get('shop_name') }}</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Owner: <b>{{ session.get('owner_name') }}</b></p>
+    </div>
+    <a href="/bills/new" class="btn-sm btn-green" style="font-size: 0.95rem; padding: 0.6rem 1rem;">
+        🧾 + Create Bill
+    </a>
+</div>
+
+<!-- Khata Summary Cards -->
+<div class="summary-cards">
+    <div class="summary-card red">
+        <div class="label">YOU WILL GET / लेने हैं</div>
+        <div class="amount text-red">₹{{ "%.2f"|format(total_to_receive) }}</div>
+    </div>
+    <div class="summary-card green">
+        <div class="label">YOU WILL GIVE / देने हैं</div>
+        <div class="amount text-green">₹{{ "%.2f"|format(total_to_give) }}</div>
+    </div>
+</div>
+
+<!-- Customer List Section -->
+<div class="section-title">
+    <span>Customers / ग्राहक सूची ({{ customers|length }})</span>
+    <a href="/customers/new" class="btn-sm btn-green">+ Add Customer</a>
+</div>
+
+{% if customers %}
+    <ul class="customer-list">
+        {% for customer in customers %}
+            <li>
+                <a href="/customer/{{ customer['id'] }}" class="customer-item">
+                    <div class="customer-info">
+                        <h4>{{ customer['name'] }}</h4>
+                        <p>📞 {{ customer['phone'] if customer['phone'] else 'No phone' }}</p>
+                    </div>
+                    <div class="customer-balance">
+                        {% if customer['net_balance'] > 0 %}
+                            <div class="balance-val text-red">₹{{ "%.2f"|format(customer['net_balance']) }}</div>
+                            <div class="balance-sub text-red">You Will Get</div>
+                        {% elif customer['net_balance'] < 0 %}
+                            <div class="balance-val text-green">₹{{ "%.2f"|format(-customer['net_balance']) }}</div>
+                            <div class="balance-sub text-green">You Will Give</div>
+                        {% else %}
+                            <div class="balance-val text-muted">₹0.00</div>
+                            <div class="balance-sub text-muted">Settled</div>
+                        {% endif %}
+                    </div>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div style="background: white; border: 1px dashed var(--border-color); border-radius: 10px; padding: 2rem; text-align: center; color: var(--text-muted);">
+        <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">No customers added yet!</p>
+        <p style="font-size: 0.85rem; margin-bottom: 1rem;">Click below to add your first customer and start your khata.</p>
+        <a href="/customers/new" class="btn-sm btn-green">+ Add First Customer</a>
+    </div>
+{% endif %}
+
+<!-- Recent Invoices / Bills Section -->
+{% if recent_bills %}
+<div class="section-title" style="margin-top: 2rem;">
+    <span>Recent Invoices / हाल के बिल ({{ recent_bills|length }})</span>
+</div>
+
+<div style="background: white; border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden;">
+    <table class="ledger-table">
+        <thead>
+            <tr>
+                <th>Bill No & Date</th>
+                <th>Customer</th>
+                <th style="text-align: right;">Total</th>
+                <th style="text-align: center;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in recent_bills %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 700; color: var(--primary-blue);">{{ b['bill_number'] }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ b['created_at'][:16] }} ({{ b['payment_mode'] }})</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 500;">{{ b['customer_name'] }}</div>
+                    </td>
+                    <td style="text-align: right; font-weight: 700; color: var(--accent-green);">
+                        ₹{{ "%.2f"|format(b['grand_total']) }}
+                    </td>
+                    <td style="text-align: center;">
+                        <a href="/bills/{{ b['id'] }}" class="btn-sm btn-green" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">View</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}

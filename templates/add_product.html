@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Add Product - KarobaarX{% endblock %}
+
+{% block content %}
+<a href="/inventory" class="ledger-back">← Back to Inventory</a>
+
+<div class="auth-card">
+    <h2 class="card-title">+ Add New Product</h2>
+    <p class="card-subtitle">नया सामान जोड़ें</p>
+
+    <form action="/inventory/new" method="POST">
+        <div class="form-group">
+            <label for="name">Product Name / सामान का नाम</label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Tata Salt 1kg, Fortune Oil" required autofocus>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+            <div class="form-group">
+                <label for="price">Selling Price / बिक्री मूल्य (₹)</label>
+                <input type="number" step="0.01" min="0" id="price" name="price" class="form-control" placeholder="0.00" required>
+            </div>
+            <div class="form-group">
+                <label for="cost_price">Cost Price / खरीद मूल्य (₹)</label>
+                <input type="number" step="0.01" min="0" id="cost_price" name="cost_price" class="form-control" placeholder="Optional">
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+            <div class="form-group">
+                <label for="stock">Initial Stock / मात्रा</label>
+                <input type="number" step="1" min="0" id="stock" name="stock" value="10" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="unit">Unit / इकाई</label>
+                <select id="unit" name="unit" class="form-control">
+                    <option value="pcs">Pieces (Pcs)</option>
+                    <option value="kg">Kilogram (kg)</option>
+                    <option value="packet">Packet (pkt)</option>
+                    <option value="liter">Liter (L)</option>
+                    <option value="box">Box (डिब्बा)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="low_stock_limit">Low Stock Alert Level (चेतावनी स्तर)</label>
+            <input type="number" step="1" min="1" id="low_stock_limit" name="low_stock_limit" value="5" class="form-control" placeholder="Alert when stock is below this">
+        </div>
+
+        <button type="submit" class="btn-primary">Save Product / सुरक्षित करें</button>
+    </form>
+</div>
+{% endblock %}

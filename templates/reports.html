@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Business Reports & Analytics - KarobaarX{% endblock %}
+
+{% block content %}
+<style>
+    .reports-container {
+        width: 100%;
+    }
+    .page-header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--sand-grey);
+    }
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    .kpi-card {
+        background: var(--card-white);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1.5px solid var(--sand-grey);
+        box-shadow: 0 4px 12px rgba(11, 25, 44, 0.04);
+        position: relative;
+        border-top: 4px solid var(--cobalt-blue);
+    }
+    .kpi-card.kpi-navy {
+        border-top-color: var(--deep-navy);
+    }
+    .kpi-card.kpi-pale {
+        border-top-color: var(--pale-sky);
+        background: var(--pale-sky);
+    }
+
+    .kpi-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--sand-grey-dark);
+        margin-bottom: 0.5rem;
+    }
+    .kpi-value {
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: var(--deep-navy);
+        line-height: 1.1;
+        margin-bottom: 0.35rem;
+    }
+    .kpi-sub {
+        font-size: 0.85rem;
+        color: var(--sand-grey-dark);
+    }
+
+    .section-card {
+        background: var(--card-white);
+        border-radius: 12px;
+        padding: 1.75rem;
+        margin-bottom: 1.75rem;
+        border: 1.5px solid var(--sand-grey);
+        box-shadow: 0 4px 12px rgba(11, 25, 44, 0.04);
+    }
+    .section-title {
+        margin: 0 0 1.25rem 0;
+        font-size: 1.15rem;
+        color: var(--deep-navy);
+        font-weight: 800;
+    }
+
+    .payment-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+    }
+    .payment-box {
+        padding: 1.25rem;
+        border-radius: 10px;
+        text-align: center;
+        background: var(--cream-white);
+        border: 1.5px solid var(--sand-grey);
+    }
+    .payment-box.active-box {
+        background: var(--pale-sky);
+        border-color: var(--cobalt-blue);
+    }
+    .pay-name {
+        font-size: 0.85rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        color: var(--deep-navy);
+    }
+    .pay-amount {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--cobalt-blue);
+    }
+
+    .rank-badge {
+        display: inline-block;
+        width: 28px;
+        height: 28px;
+        line-height: 28px;
+        text-align: center;
+        border-radius: 50%;
+        font-size: 0.8rem;
+        font-weight: 800;
+        background: var(--pale-sky);
+        color: var(--deep-navy);
+        border: 1.5px solid var(--cobalt-blue);
+    }
+
+    @media print {
+        header, .navbar, .btn-print, footer {
+            display: none !important;
+        }
+        body {
+            background: #FFFFFF !important;
+        }
+        .section-card, .kpi-card {
+            border: 1px solid #000000 !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
+
+<div class="reports-container">
+    <!-- Header with Print Button -->
+    <div class="page-header-flex">
+        <div>
+            <h2 style="margin: 0; color: var(--deep-navy); font-size: 1.7rem; font-weight: 800;">
+                📊 Daily Business Analytics & Reports
+            </h2>
+            <p style="margin: 0.25rem 0 0; color: var(--sand-grey-dark); font-size: 0.9rem;">
+                दुकान की दैनिक और समग्र बिक्री रिपोर्ट (Real-Time Summary)
+            </p>
+        </div>
+        <button onclick="window.print()" class="btn btn-outline btn-print">
+            🖨️ Print Daily Summary
+        </button>
+    </div>
+
+    <!-- 3 Big Metric Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Today's Sales / आज की बिक्री</div>
+            <div class="kpi-value" style="color: var(--cobalt-blue);">₹{{ "%.2f"|format(today_sales) }}</div>
+            <div class="kpi-sub">📝 {{ today_bills_count }} bill(s) created today</div>
+        </div>
+
+        <div class="kpi-card kpi-navy">
+            <div class="kpi-title">All-Time Sales / कुल बिक्री</div>
+            <div class="kpi-value">₹{{ "%.2f"|format(total_sales) }}</div>
+            <div class="kpi-sub">🧾 {{ total_bills_count }} total bills generated</div>
+        </div>
+
+        <div class="kpi-card kpi-pale">
+            <div class="kpi-title">Pending Udhaar / कुल बकाया</div>
+            <div class="kpi-value">₹{{ "%.2f"|format(total_pending_udhaar) }}</div>
+            <div class="kpi-sub">👥 From {{ customers_with_udhaar }} customer(s)</div>
+        </div>
+    </div>
+
+    <!-- Payment Mode Breakdown -->
+    <div class="section-card">
+        <h3 class="section-title">
+            💳 Payment Mode Breakdown / भुगतान माध्यम
+        </h3>
+        <div class="payment-grid">
+            <div class="payment-box">
+                <div class="pay-name">💵 CASH / नकद</div>
+                <div class="pay-amount">₹{{ "%.2f"|format(payment_breakdown.get('CASH', 0.0)) }}</div>
+            </div>
+            <div class="payment-box active-box">
+                <div class="pay-name">📱 UPI / ऑनलाइन</div>
+                <div class="pay-amount">₹{{ "%.2f"|format(payment_breakdown.get('UPI', 0.0)) }}</div>
+            </div>
+            <div class="payment-box">
+                <div class="pay-name">📕 UDHAAR / खाता</div>
+                <div class="pay-amount">₹{{ "%.2f"|format(payment_breakdown.get('UDHAAR', 0.0)) }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Selling Items -->
+    <div class="section-card">
+        <h3 class="section-title">
+            🔥 Top Selling Items / सबसे ज्यादा बिकने वाला सामान
+        </h3>
+        {% if top_items %}
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Rank</th>
+                        <th>Item Name / सामान</th>
+                        <th style="text-align: center;">Qty Sold / बिकी मात्रा</th>
+                        <th style="text-align: right;">Total Revenue / कुल कमाई</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in top_items %}
+                    <tr>
+                        <td>
+                            <span class="rank-badge">{{ loop.index }}</span>
+                        </td>
+                        <td style="font-weight: 700;">{{ item['item_name'] }}</td>
+                        <td style="text-align: center;">
+                            <span style="background: var(--pale-sky); color: var(--deep-navy); padding: 0.25rem 0.65rem; border-radius: 12px; font-weight: 700; font-size: 0.85rem; border: 1px solid var(--sand-grey);">
+                                {{ item['total_qty'] }} pcs
+                            </span>
+                        </td>
+                        <td style="text-align: right; font-weight: 800; color: var(--cobalt-blue);">
+                            ₹{{ "%.2f"|format(item['total_revenue']) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 2rem; color: var(--sand-grey-dark);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📦</div>
+            <div>No sales recorded yet. Create bills to view top products!</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Top Udhaar Debtors List -->
+    <div class="section-card">
+        <h3 class="section-title">
+            ⚠️ Top Pending Udhaar / मुख्य बकायादार ग्राहक
+        </h3>
+        {% if top_debtors %}
+        <div style="overflow-x: auto;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Customer / ग्राहक</th>
+                        <th>Phone / फोन</th>
+                        <th style="text-align: right;">Pending / बकाया रकम</th>
+                        <th style="text-align: center;">Action / कार्रवाई</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in top_debtors %}
+                    <tr>
+                        <td style="font-weight: 800;">
+                            <a href="/customers/{{ d['id'] }}" style="color: var(--deep-navy); text-decoration: none;">
+                                👤 {{ d['name'] }}
+                            </a>
+                        </td>
+                        <td style="color: var(--sand-grey-dark);">{{ d['phone'] }}</td>
+                        <td style="text-align: right; font-weight: 800; color: var(--cobalt-blue);">
+                            ₹{{ "%.2f"|format(d['balance']) }}
+                        </td>
+                        <td style="text-align: center;">
+                            <a href="/customers/{{ d['id'] }}" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.35rem 0.75rem;">
+                                View Ledger 📖
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 2rem; background: var(--pale-sky); border-radius: 8px; border: 1px solid var(--sand-grey);">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🤝</div>
+            <div style="font-weight: 800; color: var(--deep-navy);">All customer accounts are settled!</div>
+            <div style="font-size: 0.85rem; color: var(--sand-grey-dark);">सभी ग्राहकों का हिसाब चुकता है।</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

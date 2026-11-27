@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Login - KarobaarX{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h2 class="card-title">Shopkeeper Login</h2>
+    <p class="card-subtitle">दुकानदार लॉगिन - Manage your Khata</p>
+
+    <!-- Login form sends phone and password to /login route -->
+    <form action="/login" method="POST">
+        <div class="form-group">
+            <label for="phone">Mobile Number / मोबाइल नंबर</label>
+            <input type="tel" id="phone" name="phone" class="form-control" placeholder="10-digit mobile number" pattern="[0-9]{10}" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password / पासवर्ड</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Login / लॉगिन करें</button>
+    </form>
+
+    <div class="auth-footer">
+        Don't have an account? <a href="/register">Register here</a>
+    </div>
+</div>
+{% endblock %}
