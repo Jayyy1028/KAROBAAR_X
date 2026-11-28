@@ -3,52 +3,163 @@
 {% block title %}Add Product - KarobaarX{% endblock %}
 
 {% block content %}
-<a href="/inventory" class="ledger-back">← Back to Inventory</a>
+<div class="auth-card" style="max-width: 560px; margin: 2rem auto; padding: 2.2rem; background: #FAF8F5; border: 1.5px solid #E5E0D8; border-radius: 14px; box-shadow: 0 4px 20px rgba(11, 25, 44, 0.08);">
 
-<div class="auth-card">
-    <h2 class="card-title">+ Add New Product</h2>
-    <p class="card-subtitle">नया सामान जोड़ें</p>
+    <div style="text-align: center; margin-bottom: 1.8rem;">
+        <div style="font-size: 2.4rem; margin-bottom: 0.25rem;">📦</div>
+        <h2 class="card-title" style="color: #0B192C; font-size: 1.6rem; font-weight: 800; margin-bottom: 0.25rem;">
+            <span class="lang-en">+ Add New Product</span>
+            <span class="lang-hi">+ नया सामान जोड़ें</span>
+        </h2>
+        <p class="card-subtitle" style="color: #64748B; font-size: 0.95rem;">
+            <span class="lang-en">Add stock details to manage your store inventory</span>
+            <span class="lang-hi">स्टॉक और इन्वेंट्री को आसानी से प्रबंधित करें</span>
+        </p>
+    </div>
 
-    <form action="/inventory/new" method="POST">
-        <div class="form-group">
-            <label for="name">Product Name / सामान का नाम</label>
-            <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Tata Salt 1kg, Fortune Oil" required autofocus>
+    <form action="/add_product" method="POST">
+        <!-- Product Name -->
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+            <label for="name" style="display: block; font-weight: 700; color: #0B192C; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                <span class="lang-en">Product Name</span>
+                <span class="lang-hi">सामान का नाम</span>
+                <span style="color: #DC2626;">*</span>
+            </label>
+            <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                class="form-control" 
+                placeholder="e.g. Tata Salt 1kg, Fortune Oil 1L" 
+                required 
+                autofocus
+                style="width: 100%; padding: 0.8rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 1rem; background: #FFFFFF; color: #0B192C; box-sizing: border-box; transition: border-color 0.2s;"
+                onfocus="this.style.borderColor='#0047AB';"
+                onblur="this.style.borderColor='#E5E0D8';"
+            >
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+        <!-- Prices Row (2 Columns) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
             <div class="form-group">
-                <label for="price">Selling Price / बिक्री मूल्य (₹)</label>
-                <input type="number" step="0.01" min="0" id="price" name="price" class="form-control" placeholder="0.00" required>
+                <label for="price" style="display: block; font-weight: 700; color: #0B192C; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                    <span class="lang-en">Selling Price (₹)</span>
+                    <span class="lang-hi">बिक्री मूल्य (₹)</span>
+                    <span style="color: #DC2626;">*</span>
+                </label>
+                <input 
+                    type="number" 
+                    step="0.01" 
+                    id="price" 
+                    name="price" 
+                    class="form-control" 
+                    placeholder="0.00" 
+                    required
+                    style="width: 100%; padding: 0.8rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 1rem; background: #FFFFFF; color: #0B192C; box-sizing: border-box;"
+                >
             </div>
+
             <div class="form-group">
-                <label for="cost_price">Cost Price / खरीद मूल्य (₹)</label>
-                <input type="number" step="0.01" min="0" id="cost_price" name="cost_price" class="form-control" placeholder="Optional">
+                <label for="cost_price" style="display: block; font-weight: 700; color: #0B192C; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                    <span class="lang-en">Cost Price (₹)</span>
+                    <span class="lang-hi">खरीद मूल्य (₹)</span>
+                    <span style="color: #64748B; font-weight: 400; font-size: 0.85rem;">(Optional)</span>
+                </label>
+                <input 
+                    type="number" 
+                    step="0.01" 
+                    id="cost_price" 
+                    name="cost_price" 
+                    class="form-control" 
+                    placeholder="Optional"
+                    style="width: 100%; padding: 0.8rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 1rem; background: #FFFFFF; color: #0B192C; box-sizing: border-box;"
+                >
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+        <!-- Stock and Unit Row (2 Columns) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
             <div class="form-group">
-                <label for="stock">Initial Stock / मात्रा</label>
-                <input type="number" step="1" min="0" id="stock" name="stock" value="10" class="form-control" required>
+                <label for="stock" style="display: block; font-weight: 700; color: #0B192C; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                    <span class="lang-en">Initial Stock</span>
+                    <span class="lang-hi">शुरुआती स्टॉक</span>
+                </label>
+                <input 
+                    type="number" 
+                    id="stock" 
+                    name="stock" 
+                    class="form-control" 
+                    value="10" 
+                    min="0"
+                    style="width: 100%; padding: 0.8rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 1rem; background: #FFFFFF; color: #0B192C; box-sizing: border-box;"
+                >
             </div>
+
             <div class="form-group">
-                <label for="unit">Unit / इकाई</label>
-                <select id="unit" name="unit" class="form-control">
-                    <option value="pcs">Pieces (Pcs)</option>
-                    <option value="kg">Kilogram (kg)</option>
-                    <option value="packet">Packet (pkt)</option>
-                    <option value="liter">Liter (L)</option>
-                    <option value="box">Box (डिब्बा)</option>
+                <label for="unit" style="display: block; font-weight: 700; color: #0B192C; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                    <span class="lang-en">Unit</span>
+                    <span class="lang-hi">इकाई</span>
+                </label>
+                <select 
+                    id="unit" 
+                    name="unit" 
+                    class="form-control"
+                    style="width: 100%; padding: 0.8rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 1rem; background: #FFFFFF; color: #0B192C; box-sizing: border-box;"
+                >
+                    <option value="Pcs">Pieces (Pcs) / नग</option>
+                    <option value="Kg">Kilogram (Kg) / किलो</option>
+                    <option value="Gm">Gram (Gm) / ग्राम</option>
+                    <option value="Ltr">Litre (Ltr) / लीटर</option>
+                    <option value="Packet">Packet / पैकेट</option>
+                    <option value="Box">Box / पेटी</option>
                 </select>
             </div>
         </div>
 
-        <div class="form-group">
-            <label for="low_stock_limit">Low Stock Alert Level (चेतावनी स्तर)</label>
-            <input type="number" step="1" min="1" id="low_stock_limit" name="low_stock_limit" value="5" class="form-control" placeholder="Alert when stock is below this">
+        <!-- Low Stock Alert -->
+        <div class="form-group" style="margin-bottom: 1.8rem;">
+            <label for="low_stock_threshold" style="display: block; font-weight: 700; color: #0B192C; margin-bottom: 0.4rem; font-size: 0.95rem;">
+                <span class="lang-en">Low Stock Alert Level (चेतावनी स्तर)</span>
+                <span class="lang-hi">कम स्टॉक चेतावनी स्तर</span>
+            </label>
+            <input 
+                type="number" 
+                id="low_stock_threshold" 
+                name="low_stock_threshold" 
+                class="form-control" 
+                value="5" 
+                min="1"
+                style="width: 100%; padding: 0.8rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 1rem; background: #FFFFFF; color: #0B192C; box-sizing: border-box;"
+            >
+            <small style="display: block; margin-top: 0.35rem; color: #64748B; font-size: 0.85rem;">
+                <span class="lang-en">App will highlight product when stock falls below this quantity.</span>
+                <span class="lang-hi">स्टॉक इस संख्या से नीचे जाने पर ऐप आपको अलर्ट करेगा।</span>
+            </small>
         </div>
 
-        <button type="submit" class="btn-primary">Save Product / सुरक्षित करें</button>
+        <!-- Large, Centered Cobalt Blue Save Button -->
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <button 
+                type="submit" 
+                class="btn-primary" 
+                style="width: 100%; padding: 0.95rem 1.5rem; font-size: 1.15rem; font-weight: 700; background-color: #0047AB; color: #FAF8F5; border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 14px rgba(0, 71, 171, 0.3); display: flex; align-items: center; justify-content: center; gap: 0.5rem;"
+                onmouseover="this.style.backgroundColor='#0B192C'; this.style.transform='translateY(-2px)';"
+                onmouseout="this.style.backgroundColor='#0047AB'; this.style.transform='translateY(0)';"
+            >
+                <span>💾</span>
+                <span>
+                    <span class="lang-en">Save Product</span>
+                    <span class="lang-hi">सामान सुरक्षित करें</span>
+                </span>
+            </button>
+        </div>
     </form>
+
+    <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="/inventory" style="color: #0047AB; font-weight: 600; text-decoration: none; font-size: 0.95rem;">
+            ← <span class="lang-en">Back to Inventory</span><span class="lang-hi">वापस इन्वेंट्री पर जाएं</span>
+        </a>
+    </div>
+
 </div>
 {% endblock %}

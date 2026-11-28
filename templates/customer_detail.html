@@ -1,94 +1,139 @@
 {% extends "base.html" %}
 
-{% block title %}{{ customer['name'] }} - Khata Ledger{% endblock %}
-
 {% block content %}
-<a href="/dashboard" class="ledger-back">← Back to Dashboard / डैशबोर्ड</a>
+{# Safe balance calculation: use passed balance or default to 0 #}
+{% set bal = balance if balance is defined and balance is not none else 0 %}
 
-<!-- Customer Summary Header -->
-<div class="ledger-header">
-    <div>
-        <h2 style="color: var(--primary-blue); font-size: 1.25rem;">{{ customer['name'] }}</h2>
-        <p style="color: var(--text-muted); font-size: 0.85rem;">📞 {{ customer['phone'] if customer['phone'] else 'No phone registered' }}</p>
-    </div>
-    <div style="text-align: right;">
-        {% if net_balance > 0 %}
-            <div style="font-size: 1.2rem; font-weight: 800; color: var(--danger-red);">₹{{ "%.2f"|format(net_balance) }}</div>
-            <div style="font-size: 0.75rem; font-weight: 600; color: var(--danger-red);">You Will Get / लेने हैं</div>
-        {% elif net_balance < 0 %}
-            <div style="font-size: 1.2rem; font-weight: 800; color: var(--accent-green);">₹{{ "%.2f"|format(-net_balance) }}</div>
-            <div style="font-size: 0.75rem; font-weight: 600; color: var(--accent-green);">You Will Give / देने हैं</div>
-        {% else %}
-            <div style="font-size: 1.2rem; font-weight: 800; color: var(--text-muted);">₹0.00</div>
-            <div style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">Settled / हिसाब साफ़</div>
-        {% endif %}
-    </div>
-</div>
+<div class="ledger-wrapper">
 
-<!-- WhatsApp Reminder Button (Appears only if customer owes money and has a phone number) -->
-{% if net_balance > 0 and customer['phone'] %}
-<div style="margin-bottom: 1.2rem;">
-    <a href="{{ whatsapp_url }}" target="_blank" style="display: flex; align-items: center; justify-content: center; gap: 8px; background-color: #25D366; color: white; text-decoration: none; padding: 0.8rem 1rem; border-radius: 10px; font-weight: 700; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(37,211,102,0.3);">
-        💬 Send WhatsApp Reminder / तकादा भेजें
-    </a>
-</div>
-{% endif %}
-
-<!-- Ledger Transactions Table -->
-<div class="ledger-table-card">
-    <div style="padding: 0.8rem 1rem; font-weight: 700; color: var(--primary-blue); border-bottom: 1px solid var(--border-color);">
-        Transactions / लेन-देन का विवरण ({{ transactions|length }})
+    <!-- Top Navigation -->
+    <div class="ledger-top-nav">
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            ← <span class="lang-en">Back to Dashboard</span><span class="lang-hi">डैशबोर्ड पर वापस</span>
+        </a>
     </div>
 
-    {% if transactions %}
-        <table class="ledger-table">
-            <thead>
-                <tr>
-                    <th>Date & Details</th>
-                    <th style="text-align: right; color: var(--danger-red);">Gave (दिया)</th>
-                    <th style="text-align: right; color: var(--accent-green);">Got (मिला)</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for tx in transactions %}
+    <!-- Customer Summary Card -->
+    <div class="customer-hero-card">
+        <div class="customer-hero-info">
+            <div class="customer-avatar">
+                {{ customer.name[0]|upper }}
+            </div>
+            <div>
+                <h1 class="customer-hero-name">{{ customer.name }}</h1>
+                <div class="customer-hero-phone">
+                    <span>📞 {{ customer.phone }}</span>
+                    <a href="tel:{{ customer.phone }}" class="quick-call-btn">Call</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="customer-balance-box {% if bal > 0 %}due-red{% elif bal < 0 %}advance-green{% else %}settled-grey{% endif %}">
+            <span class="balance-title">
+                <span class="lang-en">Net Balance</span><span class="lang-hi">कुल हिसाब</span>
+            </span>
+            <div class="balance-figure">
+                ₹{{ "%.2f"|format(bal|abs) }}
+            </div>
+            <span class="balance-subtext">
+                {% if bal > 0 %}
+                    <span class="lang-en">🔴 You will get (उधार)</span><span class="lang-hi">🔴 आपको लेना है</span>
+                {% elif bal < 0 %}
+                    <span class="lang-en">🟢 You will give (जमा)</span><span class="lang-hi">🟢 आपको देना है</span>
+                {% else %}
+                    <span class="lang-en">✓ Settled (बराबर)</span><span class="lang-hi">✓ हिसाब बराबर</span>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- WhatsApp Quick Reminder Bar (Visible if Udhaar > 0) -->
+    {% if bal > 0 %}
+    <div class="reminder-banner">
+        <div>
+            <strong>📢 <span class="lang-en">Payment Pending</span><span class="lang-hi">उधार बाकी है</span></strong>
+            <p><span class="lang-en">Send a polite reminder directly to customer's WhatsApp</span><span class="lang-hi">ग्राहक को वॉट्सऐप पर तुरंत याद दिलाएं</span></p>
+        </div>
+        <a href="https://wa.me/91{{ customer.phone }}?text=Namaste%20{{ customer.name }}%20ji,%20aapka%20kul%20udhaar%20balance%20Rs.{{ bal }}%20hai.%20Kripya%20shighra%20bhugtan%20karein.%20Dhanyawaad!" 
+           target="_blank" 
+           class="whatsapp-send-btn">
+            💬 <span class="lang-en">Send WhatsApp Reminder</span><span class="lang-hi">वॉट्सऐप पर याद दिलाएं</span>
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Transactions Section -->
+    <div class="ledger-transactions-card">
+        <div class="ledger-transactions-header">
+            <h3>
+                📋 <span class="lang-en">Transaction History</span><span class="lang-hi">लेन-देन का इतिहास</span>
+            </h3>
+            <span class="tx-count">{{ transactions|length }} <span class="lang-en">Entries</span><span class="lang-hi">प्रविष्टियां</span></span>
+        </div>
+
+        {% if transactions %}
+        <div class="table-responsive">
+            <table class="ledger-table">
+                <thead>
                     <tr>
-                        <td>
-                            <div class="tx-note">{{ tx['note'] if tx['note'] else 'Entry' }}</div>
-                            <div class="tx-date">{{ tx['created_at'][:16] }}</div>
-                        </td>
-                        <td style="text-align: right; font-weight: 700; color: var(--danger-red);">
-                            {% if tx['type'] == 'GAVE' %}
-                                ₹{{ "%.2f"|format(tx['amount']) }}
+                        <th><span class="lang-en">Date & Time</span><span class="lang-hi">तारीख व समय</span></th>
+                        <th><span class="lang-en">Details / Note</span><span class="lang-hi">विवरण / नोट</span></th>
+                        <th class="text-right"><span class="lang-en">You Gave (उधार)</span><span class="lang-hi">आपने दिया</span></th>
+                        <th class="text-right"><span class="lang-en">You Got (जमा)</span><span class="lang-hi">आपको मिला</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                    <tr>
+                        <td class="tx-date">{{ tx.created_at[:16] }}</td>
+                        <td class="tx-note">{{ tx.note or '—' }}</td>
+                        <td class="text-right">
+                            {% if tx.type == 'GAVE' %}
+                                <span class="badge-gave">₹{{ "%.2f"|format(tx.amount) }}</span>
                             {% else %}
-                                -
+                                —
                             {% endif %}
                         </td>
-                        <td style="text-align: right; font-weight: 700; color: var(--accent-green);">
-                            {% if tx['type'] == 'GOT' %}
-                                ₹{{ "%.2f"|format(tx['amount']) }}
+                        <td class="text-right">
+                            {% if tx.type == 'GOT' %}
+                                <span class="badge-got">₹{{ "%.2f"|format(tx.amount) }}</span>
                             {% else %}
-                                -
+                                —
                             {% endif %}
                         </td>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    {% else %}
-        <div style="padding: 2.5rem 1rem; text-align: center; color: var(--text-muted);">
-            <p>No transactions recorded yet.</p>
-            <p style="font-size: 0.8rem; margin-top: 0.4rem;">Use the red or green buttons below to add the first entry!</p>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-    {% endif %}
-</div>
+        {% else %}
+        <div class="empty-ledger-state">
+            <div class="empty-icon">📖</div>
+            <h4><span class="lang-en">No transactions recorded yet</span><span class="lang-hi">अभी तक कोई लेन-देन दर्ज नहीं है</span></h4>
+            <p><span class="lang-en">Tap one of the big buttons below to record credit given or payment received.</span><span class="lang-hi">उधार देने या भुगतान प्राप्त करने के लिए नीचे दिए गए बटन दबाएं।</span></p>
+        </div>
+        {% endif %}
+    </div>
 
-<!-- Sticky Bottom Buttons -->
-<div class="bottom-actions">
-    <a href="/customer/{{ customer['id'] }}/transaction/GAVE" class="btn-action btn-action-gave">
-        🔴 YOU GAVE ₹<br><span style="font-size: 0.75rem; font-weight: normal;">आपने दिया (उधार)</span>
-    </a>
-    <a href="/customer/{{ customer['id'] }}/transaction/GOT" class="btn-action btn-action-got">
-        🟢 YOU GOT ₹<br><span style="font-size: 0.75rem; font-weight: normal;">आपको मिला (जमा)</span>
-    </a>
+    <!-- Bottom Sticky Action Buttons (Khatabook Style) -->
+        <!-- Bottom Sticky Action Buttons (Khatabook Style) -->
+    <div class="khata-action-bar">
+        <a href="{{ url_for('add_transaction', customer_id=customer.id, tx_type='GAVE') }}" class="khata-btn btn-gave">
+            <span class="btn-icon">🔴</span>
+            <span class="btn-text">
+                <span class="btn-main-label"><span class="lang-en">YOU GAVE ₹</span><span class="lang-hi">आपने दिया ₹</span></span>
+                <span class="btn-sub-label"><span class="lang-en">Customer Credit (उधार)</span><span class="lang-hi">ग्राहक का उधार</span></span>
+            </span>
+        </a>
+
+        <a href="{{ url_for('add_transaction', customer_id=customer.id, tx_type='GOT') }}" class="khata-btn btn-got">
+            <span class="btn-icon">🟢</span>
+            <span class="btn-text">
+                <span class="btn-main-label"><span class="lang-en">YOU GOT ₹</span><span class="lang-hi">आपको मिला ₹</span></span>
+                <span class="btn-sub-label"><span class="lang-en">Payment Received (जमा)</span><span class="lang-hi">रुपये प्राप्त हुए</span></span>
+            </span>
+        </a>
+    </div>
+
 </div>
 {% endblock %}

@@ -184,58 +184,44 @@ def add_customer():
 @app.route('/customer/<int:customer_id>')
 def customer_detail(customer_id):
     if 'user_id' not in session:
-        flash('Please login first.', 'danger')
         return redirect(url_for('login'))
 
-    user_id = session['user_id']
     conn = get_db_connection()
-
-    customer = conn.execute('SELECT * FROM customers WHERE id = ? AND user_id = ?', 
-                            (customer_id, user_id)).fetchone()
+    customer = conn.execute(
+        'SELECT * FROM customers WHERE id = ? AND user_id = ?',
+        (customer_id, session['user_id'])
+    ).fetchone()
 
     if not customer:
         conn.close()
-        flash('Customer not found!', 'danger')
-        return redirect(url_for('dashboard'))
+        return "Customer not found", 404
 
-    transactions = conn.execute('''
-        SELECT * FROM transactions WHERE customer_id = ? ORDER BY created_at DESC, id DESC
-    ''', (customer_id,)).fetchall()
+    # Fetch all transactions for this customer
+    transactions = conn.execute(
+        'SELECT * FROM transactions WHERE customer_id = ? ORDER BY id DESC',
+        (customer_id,)
+    ).fetchall()
 
-    gave = conn.execute('''
-        SELECT COALESCE(SUM(amount), 0) as total FROM transactions 
-        WHERE customer_id = ? AND type = 'GAVE'
-    ''', (customer_id,)).fetchone()['total']
+    # Calculate net balance: GAVE (Udhaar) minus GOT (Payment received)
+    total_gave = conn.execute(
+        "SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE customer_id = ? AND type = 'GAVE'",
+        (customer_id,)
+    ).fetchone()[0]
 
-    got = conn.execute('''
-        SELECT COALESCE(SUM(amount), 0) as total FROM transactions 
-        WHERE customer_id = ? AND type = 'GOT'
-    ''', (customer_id,)).fetchone()['total']
+    total_got = conn.execute(
+        "SELECT COALESCE(SUM(amount), 0) FROM transactions WHERE customer_id = ? AND type = 'GOT'",
+        (customer_id,)
+    ).fetchone()[0]
 
-    net_balance = gave - got
+    balance = float(total_gave) - float(total_got)
     conn.close()
 
-    whatsapp_url = ""
-    if net_balance > 0 and customer['phone']:
-        clean_phone = customer['phone'].strip().replace(" ", "").replace("-", "")
-        if len(clean_phone) == 10:
-            clean_phone = "91" + clean_phone
-
-        message = (
-            f"नमस्ते {customer['name']} जी,\n\n"
-            f"दुकान: *{session.get('shop_name')}* ({session.get('owner_name')})\n"
-            f"आपका कुल बकाया (Pending Balance): *₹{net_balance:.2f}* है।\n\n"
-            f"कृपया यथाशीघ्र भुगतान करें। धन्यवाद! 🙏\n"
-            f"- KarobaarX Digital Khata"
-        )
-        encoded_message = urllib.parse.quote(message)
-        whatsapp_url = f"https://wa.me/{clean_phone}?text={encoded_message}"
-
-    return render_template('customer_detail.html', 
-                           customer=customer, 
-                           transactions=transactions, 
-                           net_balance=net_balance,
-                           whatsapp_url=whatsapp_url)
+    return render_template(
+        'customer_detail.html',
+        customer=customer,
+        transactions=transactions,
+        balance=balance
+    )
 
 # Add Transaction Route
 @app.route('/customer/<int:customer_id>/transaction/<tx_type>', methods=['GET', 'POST'])

@@ -334,3 +334,388 @@ body.lang-hi .lang-sep {
     font-size: 0.85rem;
     margin-top: auto;
 }
+/* ==========================================
+   CUSTOMER DETAIL & KHATA ACTION BAR STYLES
+   ========================================== */
+
+.ledger-wrapper {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-bottom: 90px; /* Space so bottom action bar doesn't overlap content */
+}
+
+.ledger-top-nav {
+    margin-bottom: 16px;
+}
+
+.back-link {
+    color: #0047AB;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Hero Profile & Balance Card */
+.customer-hero-card {
+    background: #ffffff;
+    border: 1px solid #E5E0D8;
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 4px 14px rgba(11, 25, 44, 0.05);
+    margin-bottom: 20px;
+}
+
+.customer-hero-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.customer-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #0047AB;
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0, 71, 171, 0.3);
+}
+
+.customer-hero-name {
+    margin: 0 0 4px 0;
+    font-size: 24px;
+    color: #0B192C;
+    font-weight: 700;
+}
+
+.customer-hero-phone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #4a5568;
+    font-size: 15px;
+}
+
+.quick-call-btn {
+    background: #E0F2FE;
+    color: #0047AB;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+.quick-call-btn:hover {
+    background: #bae6fd;
+}
+
+/* Balance Badge Box */
+.customer-balance-box {
+    text-align: right;
+    padding: 12px 20px;
+    border-radius: 12px;
+    min-width: 180px;
+}
+
+.balance-title {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.balance-figure {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 4px;
+}
+
+.balance-subtext {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.customer-balance-box.due-red {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #DC2626;
+}
+
+.customer-balance-box.advance-green {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #059669;
+}
+
+.customer-balance-box.settled-grey {
+    background: #F3F4F6;
+    border: 1px solid #E5E7EB;
+    color: #4B5563;
+}
+
+/* WhatsApp Reminder Banner */
+.reminder-banner {
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.reminder-banner strong {
+    color: #065F46;
+    font-size: 15px;
+    display: block;
+}
+
+.reminder-banner p {
+    margin: 2px 0 0 0;
+    font-size: 13px;
+    color: #047857;
+}
+
+.whatsapp-send-btn {
+    background: #25D366;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 3px 8px rgba(37, 211, 102, 0.3);
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.whatsapp-send-btn:hover {
+    background: #1eb956;
+    transform: translateY(-1px);
+}
+
+/* Ledger Transactions Card */
+.ledger-transactions-card {
+    background: #ffffff;
+    border: 1px solid #E5E0D8;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(11, 25, 44, 0.05);
+}
+
+.ledger-transactions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F3F4F6;
+}
+
+.ledger-transactions-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #0B192C;
+}
+
+.tx-count {
+    background: #E0F2FE;
+    color: #0047AB;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+/* Table styles */
+.ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ledger-table th {
+    background: #FAF8F5;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 13px;
+    color: #4B5563;
+    font-weight: 700;
+    border-bottom: 2px solid #E5E0D8;
+}
+
+.ledger-table td {
+    padding: 14px;
+    border-bottom: 1px solid #F3F4F6;
+    font-size: 14px;
+    color: #0B192C;
+}
+
+.badge-gave {
+    color: #DC2626;
+    font-weight: 700;
+    background: #FEF2F2;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid #FECACA;
+    display: inline-block;
+}
+
+.badge-got {
+    color: #059669;
+    font-weight: 700;
+    background: #ECFDF5;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid #A7F3D0;
+    display: inline-block;
+}
+
+/* Empty State */
+.empty-ledger-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.empty-ledger-state h4 {
+    margin: 0 0 6px 0;
+    color: #0B192C;
+    font-size: 18px;
+}
+
+.empty-ledger-state p {
+    margin: 0;
+    color: #6B7280;
+    font-size: 14px;
+}
+
+/* Bottom Sticky Action Buttons */
+.khata-action-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border-top: 2px solid #E5E0D8;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    z-index: 100;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.khata-btn {
+    flex: 1;
+    max-width: 480px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-decoration: none;
+    font-weight: 700;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.khata-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+}
+
+.khata-btn .btn-icon {
+    font-size: 20px;
+}
+
+.khata-btn .btn-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    line-height: 1.2;
+}
+
+.btn-main-label {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.btn-sub-label {
+    font-size: 11px;
+    opacity: 0.9;
+    font-weight: 500;
+}
+
+.btn-gave {
+    background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+}
+
+.btn-got {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+/* ========================================================
+   GLOBAL UNIFIED PRIMARY BUTTONS (Cobalt Blue Brand Style)
+   ======================================================== */
+button[type="submit"],
+.btn-primary,
+.btn-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.95rem 1.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    background-color: #0047AB !important;
+    color: #FAF8F5 !important;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 71, 171, 0.3);
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+button[type="submit"]:hover,
+.btn-primary:hover,
+.btn-submit:hover {
+    background-color: #0B192C !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(11, 25, 44, 0.35);
+}
+
+button[type="submit"]:active,
+.btn-primary:active,
+.btn-submit:active {
+    transform: translateY(0);
+}

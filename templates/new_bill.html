@@ -3,159 +3,292 @@
 {% block title %}New Bill - KarobaarX{% endblock %}
 
 {% block content %}
-<a href="/dashboard" class="ledger-back">← Back to Dashboard</a>
+<div class="auth-card" style="max-width: 780px; margin: 2rem auto; padding: 2.2rem; background: #FAF8F5; border: 1.5px solid #E5E0D8; border-radius: 14px; box-shadow: 0 4px 20px rgba(11, 25, 44, 0.08);">
 
-<div class="auth-card" style="max-width: 580px; margin: 0 auto;">
-    <h2 class="card-title">🧾 New Bill / नया बिल</h2>
-    <p class="card-subtitle">Quick Billing & Invoicing</p>
+    <div style="text-align: center; margin-bottom: 1.8rem;">
+        <div style="font-size: 2.4rem; margin-bottom: 0.25rem;">🧾</div>
+        <h2 class="card-title" style="color: #0B192C; font-size: 1.7rem; font-weight: 800; margin-bottom: 0.25rem;">
+            <span class="lang-en">New Bill</span>
+            <span class="lang-hi">नया बिल बनाएं</span>
+        </h2>
+        <p class="card-subtitle" style="color: #64748B; font-size: 0.95rem;">
+            <span class="lang-en">Quick Billing & Invoicing</span>
+            <span class="lang-hi">तुरंत पक्का बिल और रसीद बनाएं</span>
+        </p>
+    </div>
 
-    <form action="/bills/new" method="POST" id="billForm">
-        <!-- Customer Selection -->
-        <div class="form-group">
-            <label for="customer_id">Select Customer / ग्राहक चुनें (Optional for Cash)</label>
-            <select name="customer_id" id="customer_id" class="form-control" onchange="fillCustomerInfo(this)">
-                <option value="">-- Walk-in Customer (नकद ग्राहक) --</option>
-                {% for c in customers %}
-                    <option value="{{ c['id'] }}" data-name="{{ c['name'] }}" data-phone="{{ c['phone'] if c['phone'] else '' }}">
-                        {{ c['name'] }} ({{ c['phone'] if c['phone'] else 'No phone' }})
-                    </option>
-                {% endfor %}
+    <form action="/new_bill" method="POST" id="billForm">
+        <!-- Customer Section -->
+        <div style="background: #FFFFFF; padding: 1.25rem; border: 1.5px solid #E5E0D8; border-radius: 10px; margin-bottom: 1.5rem;">
+            <label for="customer_select" style="display: block; font-weight: 700; color: #0B192C; margin-bottom: 0.5rem; font-size: 0.95rem;">
+                <span class="lang-en">👤 Select Customer</span>
+                <span class="lang-hi">👤 ग्राहक चुनें</span>
+            </label>
+            <select 
+                id="customer_select" 
+                name="customer_id" 
+                class="form-control"
+                onchange="handleCustomerChange(this)"
+                style="width: 100%; padding: 0.8rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 1rem; background: #FAF8F5; color: #0B192C; box-sizing: border-box; margin-bottom: 0.75rem;"
+            >
+                <option value="0">-- Walk-in Customer (नकद ग्राहक) --</option>
+                {% if customers %}
+                    {% for c in customers %}
+                        <option value="{{ c.id }}" data-phone="{{ c.phone }}" data-name="{{ c.name }}">{{ c.name }} ({{ c.phone }})</option>
+                    {% endfor %}
+                {% endif %}
             </select>
-        </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1.2rem;">
-            <div>
-                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Customer Name</label>
-                <input type="text" name="customer_name" id="customer_name" class="form-control" placeholder="Name" required>
-            </div>
-            <div>
-                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">Mobile Number</label>
-                <input type="tel" name="customer_phone" id="customer_phone" class="form-control" placeholder="10-digit Phone">
-            </div>
-        </div>
-
-        <!-- Bill Items Header -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
-            <label style="font-weight: 700; color: var(--primary-blue); font-size: 0.95rem;">Items / सामान की सूची</label>
-            <button type="button" onclick="addItemRow()" class="btn-sm btn-green" style="border: none; cursor: pointer;">+ Add Item</button>
-        </div>
-
-        <!-- Bill Item Rows Container -->
-        <div id="itemsContainer">
-            <!-- Row 1 -->
-            <div class="bill-item-row" id="row_0">
-                <input type="text" name="item_name[]" placeholder="Item Name (सामान)" required>
-                <input type="number" step="0.01" min="0" name="price[]" placeholder="Rate ₹" oninput="calculateTotal()" required>
-                <input type="number" step="1" min="1" value="1" name="quantity[]" placeholder="Qty" oninput="calculateTotal()" required>
-                <input type="text" name="item_total[]" placeholder="₹ Total" readonly style="background: #F1F5F9; font-weight: 600;">
-                <button type="button" onclick="removeRow(this)" style="background: none; border: none; color: var(--danger-red); font-size: 1.2rem; cursor: pointer;">✕</button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <input 
+                    type="text" 
+                    id="customer_name" 
+                    name="customer_name" 
+                    class="form-control" 
+                    placeholder="Customer Name / ग्राहक का नाम"
+                    style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 0.95rem; background: #FFFFFF; color: #0B192C; box-sizing: border-box;"
+                >
+                <input 
+                    type="tel" 
+                    id="customer_phone" 
+                    name="customer_phone" 
+                    class="form-control" 
+                    placeholder="10-digit Phone / मोबाइल नंबर"
+                    pattern="[0-9]{10}"
+                    style="width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #E5E0D8; border-radius: 8px; font-size: 0.95rem; background: #FFFFFF; color: #0B192C; box-sizing: border-box;"
+                >
             </div>
         </div>
 
-        <!-- Totals Calculation Box -->
-        <div class="bill-total-box">
-            <div class="bill-total-row">
-                <span>Subtotal / कुल योग:</span>
-                <span id="display_subtotal" style="font-weight: 600;">₹0.00</span>
+        <!-- Bill Items Section -->
+        <div style="background: #FFFFFF; padding: 1.25rem; border: 1.5px solid #E5E0D8; border-radius: 10px; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+                <span style="font-weight: 700; color: #0B192C; font-size: 1.05rem;">
+                    🛒 <span class="lang-en">Bill Items</span><span class="lang-hi">सामान की सूची</span>
+                </span>
+                <button 
+                    type="button" 
+                    onclick="addItemRow()" 
+                    style="background: #E0F2FE; color: #0047AB; border: 1.5px solid #0047AB; padding: 0.45rem 0.9rem; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer;"
+                >
+                    + <span class="lang-en">Add Item</span><span class="lang-hi">सामान जोड़ें</span>
+                </button>
             </div>
-            <div class="bill-total-row">
-                <span>Discount / छूट (₹):</span>
-                <input type="number" step="0.01" min="0" value="0" name="discount" id="discount" oninput="calculateTotal()" style="width: 80px; padding: 0.2rem 0.4rem; text-align: right; border: 1px solid var(--border-color); border-radius: 4px;">
+
+            <!-- Table Header -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 36px; gap: 0.5rem; font-weight: 700; font-size: 0.85rem; color: #64748B; margin-bottom: 0.5rem; padding: 0 0.25rem;">
+                <div>Item Name (सामान)</div>
+                <div>Rate ₹ (भाव)</div>
+                <div>Qty (मात्रा)</div>
+                <div>Total ₹ (कुल)</div>
+                <div></div>
             </div>
-            <div class="bill-total-row grand">
-                <span>Grand Total / शुद्ध राशि:</span>
-                <span id="display_grand_total">₹0.00</span>
+
+            <!-- Item Rows Container -->
+            <div id="itemsContainer">
+                <div class="item-row" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 36px; gap: 0.5rem; margin-bottom: 0.6rem; align-items: center;">
+                    <input 
+                        type="text" 
+                        name="item_name[]" 
+                        placeholder="Item Name" 
+                        required 
+                        style="width: 100%; padding: 0.7rem; border: 1.5px solid #E5E0D8; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;"
+                    >
+                    <input 
+                        type="number" 
+                        step="0.01" 
+                        name="item_price[]" 
+                        placeholder="Rate ₹" 
+                        required 
+                        oninput="recalcRow(this)"
+                        style="width: 100%; padding: 0.7rem; border: 1.5px solid #E5E0D8; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;"
+                    >
+                    <input 
+                        type="number" 
+                        step="1" 
+                        name="item_qty[]" 
+                        value="1" 
+                        min="1" 
+                        required 
+                        oninput="recalcRow(this)"
+                        style="width: 100%; padding: 0.7rem; border: 1.5px solid #E5E0D8; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;"
+                    >
+                    <input 
+                        type="text" 
+                        name="item_total[]" 
+                        readonly 
+                        value="₹0.00" 
+                        style="width: 100%; padding: 0.7rem; border: 1.5px solid #E5E0D8; border-radius: 6px; font-size: 0.95rem; background: #FAF8F5; font-weight: 700; color: #0B192C; box-sizing: border-box;"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="removeItemRow(this)" 
+                        title="Remove"
+                        style="background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; width: 34px; height: 34px; border-radius: 6px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;"
+                    >×</button>
+                </div>
             </div>
         </div>
 
-        <!-- Payment Mode Selection -->
-        <label style="font-weight: 700; color: var(--primary-blue); font-size: 0.9rem; display: block; margin-bottom: 0.5rem;">
-            Payment Mode / भुगतान का प्रकार
-        </label>
-        <div class="payment-modes">
-            <div>
-                <input type="radio" id="mode_cash" name="payment_mode" value="CASH" class="payment-mode-radio" checked>
-                <label for="mode_cash" class="payment-mode-label" style="display: block;">💵 CASH<br><span style="font-size: 0.7rem; font-weight: normal;">नकद</span></label>
+        <!-- Bill Summary & Calculation -->
+        <div style="background: #E0F2FE; border: 1.5px solid #BAE6FD; padding: 1.25rem; border-radius: 10px; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.95rem; color: #0B192C;">
+                <span><span class="lang-en">Subtotal</span><span class="lang-hi">उप-योग</span>:</span>
+                <strong id="subtotalLabel">₹0.00</strong>
             </div>
-            <div>
-                <input type="radio" id="mode_upi" name="payment_mode" value="UPI" class="payment-mode-radio">
-                <label for="mode_upi" class="payment-mode-label" style="display: block;">📱 UPI<br><span style="font-size: 0.7rem; font-weight: normal;">ऑनलाइन</span></label>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; font-size: 0.95rem; color: #0B192C;">
+                <span><span class="lang-en">Discount (₹)</span><span class="lang-hi">छूट (₹)</span>:</span>
+                <input 
+                    type="number" 
+                    id="discountInput" 
+                    name="discount" 
+                    value="0" 
+                    min="0" 
+                    step="0.01" 
+                    oninput="calculateGrandTotal()"
+                    style="width: 110px; padding: 0.4rem 0.6rem; border: 1.5px solid #BAE6FD; border-radius: 6px; font-size: 0.95rem; text-align: right;"
+                >
             </div>
-            <div>
-                <input type="radio" id="mode_udhaar" name="payment_mode" value="UDHAAR" class="payment-mode-radio">
-                <label for="mode_udhaar" class="payment-mode-label" style="display: block;">📕 UDHAAR<br><span style="font-size: 0.7rem; font-weight: normal;">खाता</span></label>
+            <hr style="border: 0; border-top: 1.5px dashed #0047AB; margin: 0.6rem 0;">
+            <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; color: #0B192C;">
+                <span><span class="lang-en">Grand Total</span><span class="lang-hi">कुल राशि</span>:</span>
+                <span id="grandTotalLabel" style="color: #0047AB;">₹0.00</span>
+                <input type="hidden" id="grandTotalInput" name="grand_total" value="0">
             </div>
         </div>
 
-        <button type="submit" class="btn-primary" style="font-size: 1.05rem; padding: 0.9rem;">
-            Generate & Save Bill / बिल बनाएं
-        </button>
+        <!-- Interactive Payment Mode Cards -->
+        <div style="margin-bottom: 1.8rem;">
+            <label style="display: block; font-weight: 700; color: #0B192C; margin-bottom: 0.6rem; font-size: 0.95rem;">
+                💳 <span class="lang-en">Payment Mode</span><span class="lang-hi">भुगतान का तरीका</span>
+            </label>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem;">
+                <!-- Cash Option -->
+                <label style="display: flex; flex-direction: column; align-items: center; padding: 1rem 0.75rem; border: 2px solid #0047AB; background: #FFFFFF; border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.2s;" id="label-cash">
+                    <input type="radio" name="payment_mode" value="CASH" checked onchange="updatePaymentCardStyles()" style="margin-bottom: 0.4rem;">
+                    <span style="font-size: 1.4rem;">💵</span>
+                    <strong style="color: #0B192C; font-size: 0.95rem;">CASH</strong>
+                    <small style="color: #64748B; font-size: 0.8rem;">नकद</small>
+                </label>
+
+                <!-- UPI Option -->
+                <label style="display: flex; flex-direction: column; align-items: center; padding: 1rem 0.75rem; border: 2px solid #E5E0D8; background: #FFFFFF; border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.2s;" id="label-upi">
+                    <input type="radio" name="payment_mode" value="UPI" onchange="updatePaymentCardStyles()" style="margin-bottom: 0.4rem;">
+                    <span style="font-size: 1.4rem;">📱</span>
+                    <strong style="color: #0B192C; font-size: 0.95rem;">UPI</strong>
+                    <small style="color: #64748B; font-size: 0.8rem;">ऑनलाइन</small>
+                </label>
+
+                <!-- Udhaar Option -->
+                <label style="display: flex; flex-direction: column; align-items: center; padding: 1rem 0.75rem; border: 2px solid #E5E0D8; background: #FFFFFF; border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.2s;" id="label-udhaar">
+                    <input type="radio" name="payment_mode" value="UDHAAR" onchange="updatePaymentCardStyles()" style="margin-bottom: 0.4rem;">
+                    <span style="font-size: 1.4rem;">📕</span>
+                    <strong style="color: #0B192C; font-size: 0.95rem;">UDHAAR</strong>
+                    <small style="color: #64748B; font-size: 0.8rem;">खाता उधार</small>
+                </label>
+            </div>
+        </div>
+
+        <!-- Large, Centered Cobalt Blue Action Button -->
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <button 
+                type="submit" 
+                class="btn-primary" 
+                style="width: 100%; padding: 1rem 1.5rem; font-size: 1.2rem; font-weight: 800; background-color: #0047AB; color: #FAF8F5; border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 16px rgba(0, 71, 171, 0.35); display: flex; align-items: center; justify-content: center; gap: 0.6rem;"
+                onmouseover="this.style.backgroundColor='#0B192C'; this.style.transform='translateY(-2px)';"
+                onmouseout="this.style.backgroundColor='#0047AB'; this.style.transform='translateY(0)';"
+            >
+                <span>🧾</span>
+                <span>
+                    <span class="lang-en">Generate & Save Bill</span>
+                    <span class="lang-hi">पक्का बिल बनाएं और सुरक्षित करें</span>
+                </span>
+            </button>
+        </div>
     </form>
 </div>
 
-<!-- JavaScript for Live Line Item Calculation and Adding Rows -->
+<!-- Interactive Client-side Script for Live Calculation -->
 <script>
-function fillCustomerInfo(select) {
+function handleCustomerChange(select) {
     const selected = select.options[select.selectedIndex];
     const nameInput = document.getElementById('customer_name');
     const phoneInput = document.getElementById('customer_phone');
-    
-    if (select.value) {
-        nameInput.value = selected.getAttribute('data-name') || '';
-        phoneInput.value = selected.getAttribute('data-phone') || '';
-    } else {
+    if (select.value === '0') {
         nameInput.value = '';
         phoneInput.value = '';
+    } else {
+        nameInput.value = selected.getAttribute('data-name') || '';
+        phoneInput.value = selected.getAttribute('data-phone') || '';
     }
 }
 
 function addItemRow() {
     const container = document.getElementById('itemsContainer');
-    const row = document.createElement('div');
-    row.className = 'bill-item-row';
-    row.innerHTML = `
-        <input type="text" name="item_name[]" placeholder="Item Name (सामान)" required>
-        <input type="number" step="0.01" min="0" name="price[]" placeholder="Rate ₹" oninput="calculateTotal()" required>
-        <input type="number" step="1" min="1" value="1" name="quantity[]" placeholder="Qty" oninput="calculateTotal()" required>
-        <input type="text" name="item_total[]" placeholder="₹ Total" readonly style="background: #F1F5F9; font-weight: 600;">
-        <button type="button" onclick="removeRow(this)" style="background: none; border: none; color: var(--danger-red); font-size: 1.2rem; cursor: pointer;">✕</button>
+    const newRow = document.createElement('div');
+    newRow.className = 'item-row';
+    newRow.style.cssText = 'display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 36px; gap: 0.5rem; margin-bottom: 0.6rem; align-items: center;';
+    newRow.innerHTML = `
+        <input type="text" name="item_name[]" placeholder="Item Name" required style="width: 100%; padding: 0.7rem; border: 1.5px solid #E5E0D8; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+        <input type="number" step="0.01" name="item_price[]" placeholder="Rate ₹" required oninput="recalcRow(this)" style="width: 100%; padding: 0.7rem; border: 1.5px solid #E5E0D8; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+        <input type="number" step="1" name="item_qty[]" value="1" min="1" required oninput="recalcRow(this)" style="width: 100%; padding: 0.7rem; border: 1.5px solid #E5E0D8; border-radius: 6px; font-size: 0.95rem; box-sizing: border-box;">
+        <input type="text" name="item_total[]" readonly value="₹0.00" style="width: 100%; padding: 0.7rem; border: 1.5px solid #E5E0D8; border-radius: 6px; font-size: 0.95rem; background: #FAF8F5; font-weight: 700; color: #0B192C; box-sizing: border-box;">
+        <button type="button" onclick="removeItemRow(this)" title="Remove" style="background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; width: 34px; height: 34px; border-radius: 6px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">×</button>
     `;
-    container.appendChild(row);
+    container.appendChild(newRow);
 }
 
-function removeRow(btn) {
-    const rows = document.querySelectorAll('.bill-item-row');
+function removeItemRow(btn) {
+    const rows = document.querySelectorAll('.item-row');
     if (rows.length > 1) {
-        btn.parentElement.remove();
-        calculateTotal();
+        btn.closest('.item-row').remove();
+        calculateGrandTotal();
     } else {
-        alert("At least one item is required in the bill!");
+        alert('A bill must contain at least 1 item.');
     }
 }
 
-function calculateTotal() {
-    const rows = document.querySelectorAll('.bill-item-row');
+function recalcRow(input) {
+    const row = input.closest('.item-row');
+    const price = parseFloat(row.querySelector('input[name="item_price[]"]').value) || 0;
+    const qty = parseFloat(row.querySelector('input[name="item_qty[]"]').value) || 0;
+    const total = price * qty;
+    row.querySelector('input[name="item_total[]"]').value = '₹' + total.toFixed(2);
+    calculateGrandTotal();
+}
+
+function calculateGrandTotal() {
     let subtotal = 0;
-
-    rows.forEach(row => {
-        const priceInput = row.querySelector('input[name="price[]"]');
-        const qtyInput = row.querySelector('input[name="quantity[]"]');
-        const totalInput = row.querySelector('input[name="item_total[]"]');
-
-        const price = parseFloat(priceInput.value) || 0;
-        const qty = parseFloat(qtyInput.value) || 0;
-        const rowTotal = price * qty;
-
-        totalInput.value = rowTotal.toFixed(2);
-        subtotal += rowTotal;
+    document.querySelectorAll('.item-row').forEach(row => {
+        const price = parseFloat(row.querySelector('input[name="item_price[]"]').value) || 0;
+        const qty = parseFloat(row.querySelector('input[name="item_qty[]"]').value) || 0;
+        subtotal += (price * qty);
     });
 
-    const discountInput = document.getElementById('discount');
-    const discount = parseFloat(discountInput.value) || 0;
-    const grandTotal = Math.max(0, subtotal - discount);
+    const discount = parseFloat(document.getElementById('discountInput').value) || 0;
+    const grand = Math.max(0, subtotal - discount);
 
-    document.getElementById('display_subtotal').innerText = '₹' + subtotal.toFixed(2);
-    document.getElementById('display_grand_total').innerText = '₹' + grandTotal.toFixed(2);
+    document.getElementById('subtotalLabel').textContent = '₹' + subtotal.toFixed(2);
+    document.getElementById('grandTotalLabel').textContent = '₹' + grand.toFixed(2);
+    document.getElementById('grandTotalInput').value = grand.toFixed(2);
 }
+
+function updatePaymentCardStyles() {
+    const modes = ['cash', 'upi', 'udhaar'];
+    modes.forEach(m => {
+        const label = document.getElementById('label-' + m);
+        const radio = label.querySelector('input[type="radio"]');
+        if (radio.checked) {
+            label.style.borderColor = '#0047AB';
+            label.style.backgroundColor = '#E0F2FE';
+            label.style.boxShadow = '0 2px 8px rgba(0, 71, 171, 0.2)';
+        } else {
+            label.style.borderColor = '#E5E0D8';
+            label.style.backgroundColor = '#FFFFFF';
+            label.style.boxShadow = 'none';
+        }
+    });
+}
+document.addEventListener('DOMContentLoaded', updatePaymentCardStyles);
 </script>
 {% endblock %}
