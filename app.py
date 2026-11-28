@@ -716,7 +716,9 @@ def ai_assistant():
     return render_template('ai_assistant.html')
 
 
-GROQ_API_KEY = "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"  
+import os
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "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")
+ 
 
 
 @app.route('/ai-assistant/ask', methods=['POST'])
