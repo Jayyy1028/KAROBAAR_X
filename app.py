@@ -1,8 +1,9 @@
 import sqlite3
 import urllib.parse
 from datetime import datetime
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
+from groq import Groq
 
 app = Flask(__name__)
 app.secret_key = 'karobaarx_super_secret_key_change_in_production'
@@ -706,6 +707,129 @@ def delete_expense(expense_id):
 
     flash('Expense removed.', 'warning')
     return redirect('/expenses')
+
+@app.route('/ai-assistant')
+def ai_assistant():
+    if not session.get('user_id'):
+        flash('Please login to consult the AI Advisor.', 'warning')
+        return redirect(url_for('login'))
+    return render_template('ai_assistant.html')
+
+
+GROQ_API_KEY = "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"  
+
+
+@app.route('/ai-assistant/ask', methods=['POST'])
+def ai_assistant_ask():
+    if not session.get('user_id'):
+        return jsonify({'answer': 'Session expired. Please login again.'}), 401
+
+    user_id = session.get('user_id')
+    data = request.get_json() or {}
+    user_prompt = (data.get('question') or '').strip()
+
+    if not user_prompt:
+        return jsonify({'answer': 'Please ask a valid question.'})
+
+    today_sales = 0.0
+    today_exp = 0.0
+    pending_udhaar = 0.0
+    debtors_count = 0
+    low_stock_summary = "All items adequately stocked"
+    today_str = datetime.now().strftime('%Y-%m-%d')
+
+    # Safe database extraction matching exact KarobaarX schema
+    try:
+        conn = get_db_connection()
+
+        # 1. Today's sales from bills
+        today_sales_row = conn.execute(
+            "SELECT COALESCE(SUM(grand_total), 0) AS total FROM bills WHERE user_id = ? AND created_at LIKE ?",
+            (user_id, f"{today_str}%")
+        ).fetchone()
+        if today_sales_row:
+            today_sales = float(today_sales_row['total'])
+
+        # 2. Today's expenses
+        today_exp_row = conn.execute(
+            "SELECT COALESCE(SUM(amount), 0) AS total FROM expenses WHERE user_id = ? AND expense_date = ?",
+            (user_id, today_str)
+        ).fetchone()
+        if today_exp_row:
+            today_exp = float(today_exp_row['total'])
+
+        # 3. Pending Udhaar calculated from transactions ledger (GAVE - GOT)
+        cust_rows = conn.execute("SELECT id, name FROM customers WHERE user_id = ?", (user_id,)).fetchall()
+        for c in cust_rows:
+            tx_rows = conn.execute("SELECT type, amount FROM transactions WHERE customer_id = ?", (c['id'],)).fetchall()
+            c_bal = 0.0
+            for tx in tx_rows:
+                if tx['type'] == 'GAVE':
+                    c_bal += tx['amount']
+                elif tx['type'] == 'GOT':
+                    c_bal -= tx['amount']
+            if c_bal > 0:
+                pending_udhaar += c_bal
+                debtors_count += 1
+
+        # 4. Low stock products (column is stock)
+        low_stock_rows = conn.execute(
+            "SELECT name, stock, unit FROM products WHERE user_id = ? AND stock <= 5 ORDER BY stock ASC LIMIT 5",
+            (user_id,)
+        ).fetchall()
+        if low_stock_rows:
+            low_stock_summary = ", ".join([f"{r['name']} ({r['stock']} {r['unit'] or 'pcs'})" for r in low_stock_rows])
+
+        conn.close()
+    except Exception as db_err:
+        print("AI DB Context Notice:", db_err)
+
+    # Context Prompt for Groq
+    system_instruction = (
+        "You are KarobaarX AI, an experienced, friendly business consultant for Indian small retail shopkeepers.\n"
+        f"Today's shop live data ({today_str}):\n"
+        f"- Today's Sales: Rs. {today_sales:,.2f}\n"
+        f"- Today's Expenses: Rs. {today_exp:,.2f}\n"
+        f"- Today's Net Profit: Rs. {today_sales - today_exp:,.2f}\n"
+        f"- Total Market Udhaar Pending: Rs. {pending_udhaar:,.2f} across {debtors_count} customers\n"
+        f"- Low Stock Products: {low_stock_summary}\n\n"
+        "Guidelines:\n"
+        "1. If the shopkeeper writes in Hindi or Hinglish, answer in warm, practical Hindi or Hinglish.\n"
+        "2. If they write in English, answer in clear English.\n"
+        "3. Provide realistic retail tips tailored to Indian markets.\n"
+        "4. Use bullet points and bold numbers. Keep response under 100 words so it is easy to read on mobile."
+    )
+
+        # 3. Call Groq Cloud with active verified models
+    client = Groq(api_key=GROQ_API_KEY)
+    models_to_try = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+    ai_reply = None
+    last_error = None
+
+    for model_name in models_to_try:
+        try:
+            chat_completion = client.chat.completions.create(
+                messages=[
+                    {"role": "system", "content": system_instruction},
+                    {"role": "user", "content": user_prompt}
+                ],
+                model=model_name,
+                temperature=0.7,
+                max_tokens=300
+            )
+            ai_reply = chat_completion.choices[0].message.content.strip()
+            if ai_reply:
+                break
+        except Exception as err:
+            last_error = err
+            print(f"Tried {model_name}, error: {err}")
+            continue
+
+    if ai_reply:
+        return jsonify({'answer': ai_reply})
+    else:
+        return jsonify({'answer': f"⚠️ AI Error: {str(last_error)}"})
+
 
 
 if __name__ == '__main__':
